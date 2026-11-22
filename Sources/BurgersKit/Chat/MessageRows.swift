@@ -33,6 +33,7 @@ public struct ReplyView: View {
     var showsActions: Bool
     @State private var copied = false
     @Environment(\.kitTheme) private var theme
+    @Environment(\.kitFileOpener) private var files
 
     public init(text: String, showsActions: Bool = true) {
         self.text = text
@@ -41,7 +42,9 @@ public struct ReplyView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            MarkdownView(text)
+            MarkdownView(text) { action in
+                if case .openLink(let url) = action, let files, let path = files.link(url.absoluteString) { files.open(path) }
+            }
             if showsActions {
                 Button {
                     UIPasteboard.general.string = text
@@ -99,6 +102,7 @@ public struct ToolRow: View {
     let output: String?
     @State private var open = false
     @Environment(\.kitTheme) private var theme
+    @Environment(\.kitFileOpener) private var files
 
     public init(title: String, status: String, input: String?, output: String?) {
         self.title = title
@@ -114,6 +118,13 @@ public struct ToolRow: View {
             FoldHeader(open: $open, enabled: hasDetail) {
                 StatusIcon(status: status)
                 Text(title).font(.system(size: 14, design: .monospaced)).foregroundStyle(theme.muted).lineLimit(1)
+            }
+            if let files, let path = files.path(input) {
+                Button { files.open(path) } label: {
+                    Label("Preview \((path as NSString).lastPathComponent)", systemImage: "doc.text.magnifyingglass")
+                        .font(.system(size: 13)).foregroundStyle(theme.link)
+                }
+                .buttonStyle(.plain)
             }
             if open {
                 if let input, !input.isEmpty { CodeBox(text: input) }
