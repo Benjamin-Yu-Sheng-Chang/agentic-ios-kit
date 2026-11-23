@@ -88,8 +88,9 @@ public struct AgentPicker: View {
     let effortVocabulary: [EffortChoice]
     let effort: EffortSection?
     var onOpen: () -> Void
-    /// `(model id, effort picked by a search word, a row's own effort submenu, the Effort section)`.
-    var onPick: (String, String?, String?, String?) -> Void
+    /// `(section id, model id, effort picked by a search word, a row's own effort submenu, the Effort section)`.
+    /// The Effort section's pick has an empty section id.
+    var onPick: (String, String, String?, String?, String?) -> Void
     @State private var open = false
     @State private var query = ""
     @State private var expanded: String?
@@ -99,7 +100,7 @@ public struct AgentPicker: View {
                 effortChip: (label: String, level: Int, of: Int, muted: Bool)? = nil,
                 sections: [ModelSection], effortVocabulary: [EffortChoice] = [], effort: EffortSection? = nil,
                 onOpen: @escaping () -> Void = {},
-                onPick: @escaping (_ id: String, _ searchEffort: String?, _ rowEffort: String?, _ effortSection: String?) -> Void) {
+                onPick: @escaping (_ section: String, _ id: String, _ searchEffort: String?, _ rowEffort: String?, _ effortSection: String?) -> Void) {
         self.chipLabel = chipLabel
         self.disabled = disabled
         self.effortChip = effortChip
@@ -123,12 +124,12 @@ public struct AgentPicker: View {
     }
 
     /// Picking a row: a typed effort word picks the effort with the model.
-    private func pick(_ row: ModelRow) {
-        commit(row.id, searchEffort: row.typedEffort.flatMap { effortFor(effortVocabulary, $0) })
+    private func pick(_ row: ModelRow, in section: ModelSection) {
+        commit(section.id, row.id, searchEffort: row.typedEffort.flatMap { effortFor(effortVocabulary, $0) })
     }
 
-    private func commit(_ id: String, searchEffort: String? = nil, rowEffort: String? = nil, sectionEffort: String? = nil) {
-        onPick(id, searchEffort, rowEffort, sectionEffort)
+    private func commit(_ section: String, _ id: String, searchEffort: String? = nil, rowEffort: String? = nil, sectionEffort: String? = nil) {
+        onPick(section, id, searchEffort, rowEffort, sectionEffort)
         query = ""
         expanded = nil
         open = false
@@ -185,7 +186,7 @@ public struct AgentPicker: View {
                                 .font(.system(size: 11, weight: .semibold)).foregroundStyle(theme.subtle)
                                 .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 4)
                         }
-                        ForEach(section.rows) { row in rowView(row) }
+                        ForEach(section.rows) { row in rowView(row, in: section) }
                     }
                     if visibleSections.isEmpty {
                         Text("No match").font(.footnote).foregroundStyle(theme.subtle)
@@ -208,13 +209,15 @@ public struct AgentPicker: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func rowView(_ row: ModelRow) -> some View {
-        VStack(spacing: 0) {
+    private func rowView(_ row: ModelRow, in section: ModelSection) -> some View {
+        // Sections may share model ids ("default"): a row's submenu opens by section and id.
+        let key = "\(section.id)\n\(row.id)"
+        return VStack(spacing: 0) {
             Button {
                 if row.efforts != nil && row.typedEffort == nil && !searching {
-                    withAnimation(.snappy(duration: 0.2)) { expanded = expanded == row.id ? nil : row.id }
+                    withAnimation(.snappy(duration: 0.2)) { expanded = expanded == key ? nil : key }
                 } else {
-                    pick(row)
+                    pick(row, in: section)
                 }
             } label: {
                 HStack(spacing: 8) {
@@ -234,7 +237,7 @@ public struct AgentPicker: View {
                         Image(systemName: "checkmark").font(.system(size: 12)).foregroundStyle(theme.accent)
                     }
                     if row.efforts != nil && row.typedEffort == nil && !searching {
-                        Image(systemName: expanded == row.id ? "chevron.up" : "chevron.right")
+                        Image(systemName: expanded == key ? "chevron.up" : "chevron.right")
                             .font(.system(size: 10, weight: .semibold)).foregroundStyle(theme.subtle)
                     }
                 }
@@ -243,14 +246,14 @@ public struct AgentPicker: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(row.detail.map { "\(row.label), \($0)" } ?? row.label)
-            if expanded == row.id, let efforts = row.efforts {
+            if expanded == key, let efforts = row.efforts {
                 VStack(spacing: 0) {
                     Text("\(row.label) starts on:")
                         .font(.system(size: 12)).foregroundStyle(theme.subtle)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 28).padding(.top, 8)
                     ForEach(efforts, id: \.id) { e in
-                        Button { commit(row.id, rowEffort: e.id) } label: {
+                        Button { commit(section.id, row.id, rowEffort: e.id) } label: {
                             HStack {
                                 Text(e.name).font(.system(size: 15)).foregroundStyle(theme.foreground)
                                 if e.id == row.effortDefault { Text("default").font(.system(size: 12)).foregroundStyle(theme.subtle) }
@@ -292,7 +295,7 @@ public struct AgentPicker: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 28).padding(.top, 8)
                     ForEach(section.options, id: \.id) { e in
-                        Button { commit("", sectionEffort: e.id) } label: {
+                        Button { commit("", "", sectionEffort: e.id) } label: {
                             HStack {
                                 Text(e.name).font(.system(size: 15)).foregroundStyle(theme.foreground)
                                 if e.id == section.defaultId { Text("default").font(.system(size: 12)).foregroundStyle(theme.subtle) }
