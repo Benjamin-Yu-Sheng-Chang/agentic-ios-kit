@@ -29,7 +29,7 @@ public enum ChipTone: Sendable, Equatable {
 
 /// Fuzzy match: every query character appears in order in the text, case-insensitive.
 /// The rule of the web UI's palette, so "ros" finds "math-rosetta-stone".
-public func fuzzyMatch(_ query: String, in text: String) -> Bool {
+func fuzzyMatch(_ query: String, in text: String) -> Bool {
     let chars = Array(text.lowercased())
     var i = 0
     for c in query.lowercased() {
