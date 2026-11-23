@@ -68,7 +68,8 @@ public struct PermissionCard: View {
     }
 }
 
-/// Prompts waiting for the running turn, each removable.
+/// Prompts waiting for the running turn (the web UI's `QueuedTab`s): clicking the text edits it,
+/// a send runs it now (interrupting the turn) and an x removes it.
 public struct QueueStrip: View {
     public struct Item: Identifiable, Hashable, Sendable {
         public let id: String
@@ -81,11 +82,18 @@ public struct QueueStrip: View {
     }
 
     let items: [Item]
+    let editingId: String?
+    let onEdit: (Item) -> Void
+    let onSendNow: (Item) -> Void
     let onRemove: (Item) -> Void
     @Environment(\.kitTheme) private var theme
 
-    public init(items: [Item], onRemove: @escaping (Item) -> Void) {
+    public init(items: [Item], editingId: String? = nil, onEdit: @escaping (Item) -> Void = { _ in },
+                onSendNow: @escaping (Item) -> Void = { _ in }, onRemove: @escaping (Item) -> Void) {
         self.items = items
+        self.editingId = editingId
+        self.onEdit = onEdit
+        self.onSendNow = onSendNow
         self.onRemove = onRemove
     }
 
@@ -94,16 +102,26 @@ public struct QueueStrip: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(items) { q in
                     HStack(spacing: 8) {
-                        Image(systemName: "clock").foregroundStyle(theme.subtle)
-                        Text(q.text).lineLimit(1).font(.footnote).foregroundStyle(theme.muted)
-                        Spacer()
+                        Button { onEdit(q) } label: {
+                            Text(q.text.split(separator: "\n", omittingEmptySubsequences: false).first.map(String.init) ?? q.text)
+                                .lineLimit(1).font(.footnote)
+                                .foregroundStyle(editingId == q.id ? theme.accent : theme.muted)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Edit queued message")
+                        Spacer(minLength: 8)
+                        Button { onSendNow(q) } label: { Image(systemName: "arrow.up").foregroundStyle(theme.subtle) }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Send now (interrupts the agent)")
                         Button { onRemove(q) } label: { Image(systemName: "xmark").foregroundStyle(theme.subtle) }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Remove queued prompt")
                     }
+                    .padding(.horizontal, 8).padding(.vertical, 5)
+                    .background(theme.bubble, in: .rect(cornerRadius: 8))
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 12)
         }
     }
 }
