@@ -4,12 +4,15 @@ import SwiftUI
 public struct MessageList<Footer: View>: View {
     let items: [ChatItem]
     let working: Bool
+    let footerKey: AnyHashable?
     @ViewBuilder let footer: () -> Footer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(items: [ChatItem], working: Bool = false, @ViewBuilder footer: @escaping () -> Footer) {
+    /// `footerKey` changes when the footer does (a permission card shows up), which scrolls it into view.
+    public init(items: [ChatItem], working: Bool = false, footerKey: AnyHashable? = nil, @ViewBuilder footer: @escaping () -> Footer) {
         self.items = items
         self.working = working
+        self.footerKey = footerKey
         self.footer = footer
     }
 
@@ -27,11 +30,15 @@ public struct MessageList<Footer: View>: View {
                 .padding(.horizontal, 16).padding(.vertical, 16)
             }
             .scrollDismissesKeyboard(.interactively)
-            .defaultScrollAnchor(.bottom)
-            .onChange(of: items.last) {
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proxy.scrollTo("bottom", anchor: .bottom) }
-            }
+            // Not `defaultScrollAnchor(.bottom)`: on iOS 18 it can keep the lazy stack placing its rows forever.
+            .onAppear { proxy.scrollTo("bottom", anchor: .bottom) }
+            .onChange(of: items.last) { scrollToBottom(proxy) }
+            .onChange(of: footerKey) { scrollToBottom(proxy) }
         }
+    }
+
+    private func scrollToBottom(_ proxy: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proxy.scrollTo("bottom", anchor: .bottom) }
     }
 
     @ViewBuilder private func row(_ item: ChatItem, last: Bool) -> some View {
