@@ -1,27 +1,24 @@
 import SwiftUI
 
-/// A composer chip for who answers ("claude . qwen3.8-flash-next" with the effort's bars) and its
-/// menu (the web UI's `ui/AgentPicker`): a search box over every entry, models in titled sections,
-/// then an Effort section. A trailing effort word in the search ("qwen med") picks the effort along
-/// with the model.
+/// A row of the agent menu (the web UI's `ui/AgentPicker`). A trailing effort word in the search
+/// ("qwen med") picks the effort along with the model.
 public struct ModelRow: Identifiable, Hashable, Sendable {
     public let id: String
-    /// The chip's and the row's name (a provider prefix moves out; see `shortModel`).
+    /// The display name; a provider prefix moves out (see `shortModel`).
     public let label: String
     /// What the search box matches: harness, name, id and group.
     public let textValue: String
     /// A second line under the label (provider group and id).
     public let description: String?
-    /// Quiet text at the right: the effort the model starts on, or the harness.
+    /// The effort the model starts on, or the harness.
     public let detail: String?
-    /// Marks the row the chat is on now.
     public let current: Bool
-    /// The effort this row names when the search's last word is one ("qwen med" on this model).
+    /// The effort a search's trailing word names on this row ("med" in "qwen med").
     public let typedEffort: String?
-    /// The efforts this row offers, so the menu can show a row's own effort choices.
     public let efforts: [EffortChoice]?
-    /// The effort the row's `efforts` lists as started on; `efforts.defaultLabel` marks one of them.
+    /// The effort the row starts on.
     public let effortSelected: String?
+    /// The id shown as "default" in the row's effort submenu.
     public let effortDefault: String?
 
     public init(id: String, label: String, textValue: String, description: String? = nil, detail: String? = nil,
@@ -40,7 +37,7 @@ public struct ModelRow: Identifiable, Hashable, Sendable {
     }
 }
 
-/// A section of the menu: the models of one harness.
+/// The models of one harness.
 public struct ModelSection: Identifiable, Sendable {
     public let id: String
     public let title: String?
@@ -53,18 +50,14 @@ public struct ModelSection: Identifiable, Sendable {
     }
 }
 
-/// The menu's Effort section.
 public struct EffortSection: Sendable {
-    /// The chosen effort's name; nil when none is picked.
     public let label: String?
-    /// The chosen effort's index in `options` (the chip's bars); nil when none is picked.
+    /// The chosen effort's index in `options` (drives the chip's bars).
     public let level: Int?
     public let options: [EffortChoice]
-    /// The chosen id, or nil when none is picked.
     public let selected: String?
-    /// The id labelled "default" in the list.
+    /// The id shown as "default" in the list.
     public let defaultId: String?
-    /// Shown above the choices.
     public let note: String
 
     public init(label: String?, level: Int?, options: [EffortChoice], selected: String?, defaultId: String? = nil,
@@ -81,10 +74,10 @@ public struct EffortSection: Sendable {
 public struct AgentPicker: View {
     let chipLabel: String
     let disabled: Bool
-    /// The effort on the chip, as bars and a name; `muted` when it is the model's default.
+    /// The chip's effort; `muted` marks it as the model's default.
     let effortChip: (label: String, level: Int, of: Int, muted: Bool)?
     let sections: [ModelSection]
-    /// Effort ids the search's vocabulary knows (every section's rows plus the Effort section).
+    /// The search's effort vocabulary (every section's rows plus the Effort section).
     let effortVocabulary: [EffortChoice]
     let effort: EffortSection?
     var onOpen: () -> Void
@@ -123,7 +116,6 @@ public struct AgentPicker: View {
         }
     }
 
-    /// Picking a row: a typed effort word picks the effort with the model.
     private func pick(_ row: ModelRow, in section: ModelSection) {
         commit(section.id, row.id, searchEffort: row.typedEffort.flatMap { effortFor(effortVocabulary, $0) })
     }
@@ -315,7 +307,7 @@ public struct AgentPicker: View {
     }
 }
 
-/// Effort as rising bars, `level` of `of` filled (lowest first). The web UI's `ui/EffortBars`.
+/// Effort as rising bars. The web UI's `ui/EffortBars`.
 struct EffortBars: View {
     let level: Int
     let of: Int

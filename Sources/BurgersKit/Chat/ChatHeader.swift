@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The top of a screen, without a navigation bar: the drawer button, a title with an optional
-/// status line, and trailing buttons.
+/// The top of a screen, without a navigation bar.
 public struct ChatHeader<Trailing: View>: View {
     let title: String
     let status: String?
@@ -10,7 +9,7 @@ public struct ChatHeader<Trailing: View>: View {
     @ViewBuilder let trailing: () -> Trailing
     @Environment(\.kitTheme) private var theme
 
-    /// `status` colors the dot (`StatusTone`); `statusText` is shown next to it.
+    /// `status` is a status string for `StatusTone` (it colors the dot).
     public init(title: String, status: String? = nil, statusText: String? = nil, onMenu: @escaping () -> Void,
                 @ViewBuilder trailing: @escaping () -> Trailing) {
         self.title = title

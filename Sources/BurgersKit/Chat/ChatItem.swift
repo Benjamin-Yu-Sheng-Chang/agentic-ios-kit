@@ -1,12 +1,12 @@
 import Foundation
 
-/// One row of a chat transcript. Build them from your own event stream; `MessageList` draws them.
+/// Rows come from your event stream; `MessageList` draws them.
 public enum ChatItem: Identifiable, Hashable, Sendable {
     case user(id: Int, text: String)
-    /// The agent's answer, Markdown.
+    /// Markdown.
     case reply(id: Int, text: String)
     case thought(id: Int, text: String)
-    /// A tool call. `status` is free text; `ToolStatus` maps the common ones to a look.
+    /// `status` is free text; `StatusTone` maps the common ones to a look.
     case tool(id: Int, callId: String, title: String, status: String, input: String?, output: String?)
     /// A line about the session itself (a turn ended, an error).
     case note(id: Int, text: String)
@@ -19,7 +19,7 @@ public enum ChatItem: Identifiable, Hashable, Sendable {
     }
 }
 
-/// How a status string looks: a tool call's, an agent's or a task's.
+/// How a status string (a tool call's, an agent's, a task's) looks.
 public enum StatusTone: Sendable, Equatable {
     case working, done, failed, idle
 

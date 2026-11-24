@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// A transcript: the rows, a pulsing mark while the agent works, and whatever goes under the last
-/// row (permission cards). Follows the bottom as rows arrive.
+/// A transcript. Follows the bottom as rows arrive.
 public struct MessageList<Footer: View>: View {
     let items: [ChatItem]
     let working: Bool
@@ -52,7 +51,6 @@ extension MessageList where Footer == EmptyView {
     }
 }
 
-/// The brand mark, breathing while the agent works.
 struct WorkingMark: View {
     @State private var dim = false
 
@@ -65,7 +63,6 @@ struct WorkingMark: View {
     }
 }
 
-/// A chat with no messages yet: the mark and a greeting, centered.
 public struct EmptyChat<Below: View>: View {
     let greeting: String
     @ViewBuilder let below: () -> Below

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The drawer's top line: the app's name and plain buttons.
 public struct DrawerHeader<Trailing: View>: View {
     let title: String
     @ViewBuilder let trailing: () -> Trailing
@@ -23,7 +22,6 @@ public struct DrawerHeader<Trailing: View>: View {
     }
 }
 
-/// A titled group of drawer rows.
 public struct DrawerSection<Content: View, Accessory: View>: View {
     let title: String
     @ViewBuilder let accessory: () -> Accessory
@@ -55,7 +53,6 @@ extension DrawerSection where Accessory == EmptyView {
     }
 }
 
-/// One drawer entry: an icon or a status dot, a title and an optional second line.
 public struct DrawerRow: View {
     let title: String
     let subtitle: String?
@@ -99,7 +96,6 @@ public struct DrawerRow: View {
     }
 }
 
-/// The drawer's bottom line: a round button on the left (settings) and the main action.
 public struct DrawerFooter: View {
     let leadingSymbol: String
     let leadingLabel: String

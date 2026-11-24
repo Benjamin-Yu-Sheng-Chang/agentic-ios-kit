@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The main screen over a drawer: opening it slides the screen right, rounds and dims it, and a
-/// tap or a swipe left on the screen closes it. A swipe right from the left edge opens it.
+/// The main screen over a drawer. A swipe right opens it from the left edge; a tap or a swipe left closes it.
 public struct DrawerContainer<Drawer: View, Content: View>: View {
     @Binding var isOpen: Bool
     @ViewBuilder let drawer: () -> Drawer

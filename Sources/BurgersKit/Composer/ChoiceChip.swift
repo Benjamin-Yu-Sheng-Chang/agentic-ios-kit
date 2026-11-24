@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// One pick of a list (a mode, a model, a folder).
 public struct ChoiceOption: Identifiable, Hashable, Sendable {
     public let id: String
     public let name: String
-    /// A second line in the picker.
     public let detail: String?
 
     public init(id: String, name: String, detail: String? = nil) {
@@ -14,7 +12,7 @@ public struct ChoiceOption: Identifiable, Hashable, Sendable {
     }
 }
 
-/// How a chip stands out: modes that run without asking are a warning, ones with approvals a success.
+/// Modes that run without asking are a warning, ones with approvals a success.
 public enum ChipTone: Sendable, Equatable {
     case plain, success, warning
 
@@ -27,7 +25,6 @@ public enum ChipTone: Sendable, Equatable {
     }
 }
 
-/// Fuzzy match: every query character appears in order in the text, case-insensitive.
 /// The rule of the web UI's palette, so "ros" finds "math-rosetta-stone".
 func fuzzyMatch(_ query: String, in text: String) -> Bool {
     let chars = Array(text.lowercased())
@@ -39,10 +36,10 @@ func fuzzyMatch(_ query: String, in text: String) -> Bool {
     return true
 }
 
-/// A capsule in the composer showing the current pick; tapping it opens a sheet with the list.
 public struct ChoiceChip: View {
     let title: String
     let options: [ChoiceOption]
+    /// The picked option's id.
     let current: String
     let systemImage: String?
     let tone: ChipTone
@@ -52,7 +49,6 @@ public struct ChoiceChip: View {
     @State private var open = false
     @Environment(\.kitTheme) private var theme
 
-    /// `current` is the picked option's id; `title` heads the sheet.
     public init(title: String, options: [ChoiceOption], current: String, systemImage: String? = nil,
                 tone: ChipTone = .plain, searchable: Bool = false, onPick: @escaping (ChoiceOption) -> Void) {
         self.title = title
@@ -96,7 +92,6 @@ public struct ChoiceChip: View {
     }
 }
 
-/// A list of options with a check on the current one, in a half-height sheet.
 struct ChoiceSheet: View {
     let title: String
     let options: [ChoiceOption]

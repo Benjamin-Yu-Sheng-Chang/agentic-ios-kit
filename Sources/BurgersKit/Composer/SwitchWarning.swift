@@ -17,8 +17,7 @@ public enum SwitchWarning: String, Equatable, Sendable {
     case harness, model
 }
 
-/// The warning `picked` needs, given what the session is on and what is already picked. Picking the
-/// session's own model, or again what is already picked, needs none.
+/// `pending` is what is already picked: repeating it needs no warning.
 public func switchWarning(_ picked: MenuPick, session: MenuPick, pending: MenuPick) -> SwitchWarning? {
     if picked.harness != session.harness { return picked.harness == pending.harness ? nil : .harness }
     if picked.model.isEmpty || session.model.isEmpty || picked.model == session.model { return nil }

@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// An agent asking before it acts.
 public struct PermissionPrompt: Identifiable, Hashable, Sendable {
     public struct Option: Identifiable, Hashable, Sendable {
         public let id: String
         public let name: String
-        /// A refusal: drawn as the secondary button.
+        /// Drawn as the secondary button.
         public let rejects: Bool
 
         public init(id: String, name: String, rejects: Bool) {
@@ -17,7 +16,7 @@ public struct PermissionPrompt: Identifiable, Hashable, Sendable {
 
     public let id: String
     public let title: String
-    /// What the agent wants to run or change, shown as code.
+    /// What the agent wants to run or change.
     public let detail: String?
     public let options: [Option]
 
@@ -29,7 +28,6 @@ public struct PermissionPrompt: Identifiable, Hashable, Sendable {
     }
 }
 
-/// A pending permission: what the agent wants and one button per answer.
 public struct PermissionCard: View {
     let prompt: PermissionPrompt
     let onAnswer: (PermissionPrompt.Option) -> Void
@@ -68,8 +66,7 @@ public struct PermissionCard: View {
     }
 }
 
-/// Prompts waiting for the running turn (the web UI's `QueuedTab`s): clicking the text edits it,
-/// a send runs it now (interrupting the turn) and an x removes it.
+/// Prompts waiting for the running turn (the web UI's `QueuedTab`s).
 public struct QueueStrip: View {
     public struct Item: Identifiable, Hashable, Sendable {
         public let id: String

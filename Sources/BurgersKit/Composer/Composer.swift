@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The prompt card: the text on top, a row of chips under it, and one round button that sends,
-/// or stops the running turn while the field is empty.
+/// The prompt card. The round button sends; while the agent runs it stops the turn if the field is empty.
 public struct Composer<Chips: View>: View {
     @Binding var text: String
     let placeholder: String

@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// The user's message: a grey bubble on the right.
 public struct UserBubble: View {
     let text: String
     @Environment(\.kitTheme) private var theme
@@ -27,7 +26,6 @@ public struct UserBubble: View {
     }
 }
 
-/// The agent's answer: full-width Markdown with a copy button under it.
 public struct ReplyView: View {
     let text: String
     var showsActions: Bool
@@ -68,7 +66,6 @@ public struct ReplyView: View {
     }
 }
 
-/// The agent's reasoning, folded to one line.
 public struct ThoughtRow: View {
     let text: String
     @State private var open = false
@@ -94,7 +91,6 @@ public struct ThoughtRow: View {
     }
 }
 
-/// A tool call: its status and title on one line; input and output when opened.
 public struct ToolRow: View {
     let title: String
     let status: String
@@ -134,7 +130,6 @@ public struct ToolRow: View {
     }
 }
 
-/// A line about the session itself.
 public struct NoteRow: View {
     let text: String
     @Environment(\.kitTheme) private var theme
@@ -148,7 +143,6 @@ public struct NoteRow: View {
     }
 }
 
-/// Monospaced text in a scrolling card, cut at 4000 characters.
 public struct CodeBox: View {
     let text: String
     @Environment(\.kitTheme) private var theme
@@ -172,7 +166,6 @@ public struct CodeBox: View {
     }
 }
 
-/// A tappable row that folds the content under it, with a chevron.
 struct FoldHeader<Label: View>: View {
     @Binding var open: Bool
     var enabled = true

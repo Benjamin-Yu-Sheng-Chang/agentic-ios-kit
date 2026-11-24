@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// How full an agent's context window is: a ring and a percentage in the composer bar (the web
-/// UI's `ContextMeter`). Turns to warning past 80% and danger past 95%.
+/// How full an agent's context window is (the web UI's `ContextMeter`).
 public struct ContextMeter: View {
     let used: Int64
     let size: Int64

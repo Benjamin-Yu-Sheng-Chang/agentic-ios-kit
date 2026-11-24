@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A tool call's status: a spinner while it works, a check or a cross when done.
 public struct StatusIcon: View {
     let status: String
     @Environment(\.kitTheme) private var theme
@@ -19,7 +18,6 @@ public struct StatusIcon: View {
     }
 }
 
-/// A small dot in a status's color.
 public struct StatusDot: View {
     let status: String
     @Environment(\.kitTheme) private var theme
@@ -42,7 +40,6 @@ public struct StatusDot: View {
     }
 }
 
-/// An error or warning strip.
 public struct Banner: View {
     let text: String
     var systemImage: String
