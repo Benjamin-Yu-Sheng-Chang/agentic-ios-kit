@@ -2,8 +2,8 @@
 
 import Foundation
 
-/// Allocates measured cell widths. Short tables fill the viewport; wide tables scroll.
-/// The width cap is a host presentation choice, not a claim about any particular app.
+/// Short tables fill the viewport; wide tables scroll. The width cap is a host presentation choice,
+/// not a claim about any particular app.
 public enum MarkdownTableMetrics {
     public static func columnWidths(idealWidths: [Double], availableWidth: Double, maximumColumnWidth: Double = 174)
         -> [Double]

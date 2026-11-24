@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The burgers mark: three stacked bars in a rounded square (the web UI's `mark.svg`).
+/// The burgers mark (the web UI's `mark.svg`).
 public struct BrandMark: View {
     var size: CGFloat
     @Environment(\.kitTheme) private var theme
@@ -27,7 +27,6 @@ public struct BrandMark: View {
     }
 }
 
-/// The menu button's glyph: two full lines over a half one.
 struct MenuGlyph: Shape {
     func path(in rect: CGRect) -> Path {
         Path { p in

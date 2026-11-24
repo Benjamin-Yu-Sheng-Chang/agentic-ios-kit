@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A 44 pt plain SF Symbol (no background or border): the label of a `Menu` in a header.
+/// The plain label of a `Menu` in a header.
 public struct GlassIcon: View {
     let symbol: String
     @Environment(\.kitTheme) private var theme
@@ -15,7 +15,6 @@ public struct GlassIcon: View {
     }
 }
 
-/// A 44 pt symbol button, plain like `GlassIcon` (no background).
 public struct GlassIconButton: View {
     let symbol: String
     let label: String

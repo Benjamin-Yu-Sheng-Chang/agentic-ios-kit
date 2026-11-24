@@ -15,7 +15,6 @@ public enum FileContent: Sendable {
     case unsupported
 }
 
-/// A workspace file in a sheet: a header with the type badge, name and folder, then the file.
 public struct FilePreviewSheet: View {
     let path: String
     let content: FileContent

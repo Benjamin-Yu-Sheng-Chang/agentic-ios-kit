@@ -3,8 +3,7 @@
 import SwiftUI
 import UIKit
 
-/// A Markdown reply: paragraphs, headings, lists, quotes, tables and highlighted code with a copy
-/// button. Links open through the environment's `openURL`; `onAction` hears copies and images.
+/// Links open through the environment's `openURL`; `onAction` hears copies and images.
 public struct MarkdownView: View {
     public let document: MarkdownDocumentModel
     private let onAction: (MarkdownAction) -> Void

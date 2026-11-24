@@ -1,8 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The kit's colors, shapes and type. Every view reads it from the environment; set your own with
-/// `.kitTheme(_:)`. The default is the burgers look (the web UI's `burgers.css`).
+/// The kit's colors, shapes and type, read from the environment. The default is the burgers look (the web UI's `burgers.css`).
 public struct KitTheme: Sendable {
     public var background: Color
     /// The drawer behind the main screen.
@@ -66,7 +65,6 @@ public struct KitTheme: Sendable {
         self.composerRadius = composerRadius
     }
 
-    /// Cool greys with the burgers orange, light and dark.
     public static let burgers = KitTheme(
         background: Color(light: 0xffffff, dark: 0x141518),
         sidebar: Color(light: 0xf6f7f9, dark: 0x1a1b1f),
@@ -93,21 +91,18 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Draws the kit's views below this one with `theme`.
     public func kitTheme(_ theme: KitTheme) -> some View {
         environment(\.kitTheme, theme)
     }
 }
 
 extension Color {
-    /// A color from `0xRRGGBB`.
     public init(hex: UInt32) {
         self.init(
             .sRGB, red: Double((hex >> 16) & 0xff) / 255, green: Double((hex >> 8) & 0xff) / 255,
             blue: Double(hex & 0xff) / 255)
     }
 
-    /// A color that follows light and dark mode.
     public init(light: UInt32, dark: UInt32) {
         self.init(
             uiColor: UIColor { traits in
