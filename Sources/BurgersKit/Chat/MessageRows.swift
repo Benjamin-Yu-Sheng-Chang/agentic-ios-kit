@@ -12,7 +12,7 @@ public struct UserBubble: View {
     public var body: some View {
         HStack {
             Spacer(minLength: 48)
-            Text(text)
+            Text(styled)
                 .font(theme.bodyFont)
                 .foregroundStyle(theme.foreground)
                 .textSelection(.enabled)
@@ -23,6 +23,15 @@ public struct UserBubble: View {
                     Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = text }
                 }
         }
+    }
+
+    /// A prompt that starts with a slash command shows the command semibold in the link color.
+    private var styled: AttributedString {
+        guard let split = splitSlashCommand(text) else { return AttributedString(text) }
+        var command = AttributedString(split.command)
+        command.foregroundColor = theme.link
+        command.inlinePresentationIntent = .stronglyEmphasized
+        return command + AttributedString(split.rest)
     }
 }
 

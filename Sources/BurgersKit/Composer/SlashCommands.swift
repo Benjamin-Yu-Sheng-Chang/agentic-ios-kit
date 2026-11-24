@@ -31,6 +31,18 @@ public func typedSlashCommand(_ text: String, _ commands: [SlashCommandItem]) ->
     return commands.first { $0.name == name }
 }
 
+/// The slash command `text` starts with (`/name`, then whitespace or the end) and the text after it,
+/// as the web UI's `splitCommand`. A name holds no further slash, so a path is not a command.
+public func splitSlashCommand(_ text: String) -> (command: String, rest: String)? {
+    guard text.hasPrefix("/") else { return nil }
+    let name = text.dropFirst().prefix(while: { !$0.isWhitespace })
+    guard let first = name.first, first.isASCII, first.isLetter,
+          name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "_.:-".contains($0)) }) else { return nil }
+    let end = text.index(after: text.startIndex)
+    let cut = text.index(end, offsetBy: name.count)
+    return (String(text[..<cut]), String(text[cut...]))
+}
+
 /// The text a picked suggestion leaves in the box: `/<name> `.
 public func slashInsert(_ item: SlashCommandItem) -> String { "/\(item.name) " }
 
@@ -82,7 +94,7 @@ public struct SlashCommandChip: View {
 
     public var body: some View {
         HStack(spacing: 6) {
-            Text("/\(item.name)").font(theme.monoFont).foregroundStyle(theme.foreground)
+            Text("/\(item.name)").font(theme.monoFont).fontWeight(.semibold).foregroundStyle(theme.link)
                 .padding(.horizontal, 6).padding(.vertical, 2)
                 .background(theme.bubble, in: .rect(cornerRadius: theme.smallRadius))
             if !item.description.isEmpty {

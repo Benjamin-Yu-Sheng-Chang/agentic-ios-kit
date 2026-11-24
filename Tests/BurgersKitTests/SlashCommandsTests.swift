@@ -31,3 +31,12 @@ private func served() throws -> [SlashCommandItem] {
     #expect(typedSlashCommand("use /rust-style", commands) == nil)
     #expect(SlashCommandItem(name: "/review", description: "").name == "review")
 }
+
+@Test func aSentPromptsLeadingCommandIsSplitOffForStyling() {
+    #expect(splitSlashCommand("/review the auth change").map { [$0.command, $0.rest] } == ["/review", " the auth change"])
+    #expect(splitSlashCommand("/compact").map { [$0.command, $0.rest] } == ["/compact", ""])
+    #expect(splitSlashCommand("/plugin:skill\nmore").map { [$0.command, $0.rest] } == ["/plugin:skill", "\nmore"])
+    #expect(splitSlashCommand("/tmp/out.txt is empty") == nil, "a path is not a command")
+    #expect(splitSlashCommand("run /review") == nil)
+    #expect(splitSlashCommand("/ alone") == nil)
+}
