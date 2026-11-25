@@ -55,7 +55,7 @@ Every view reads a `KitTheme` from the environment. `KitTheme.burgers` (the defa
 
 ## Tests
 
-    xcodebuild test -scheme BurgersKit -destination 'platform=iOS Simulator,name=iPhone 18 Pro' CODE_SIGNING_ALLOWED=NO
+    xcodebuild test -scheme BurgersKit -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' CODE_SIGNING_ALLOWED=NO
 
 ## License
 
