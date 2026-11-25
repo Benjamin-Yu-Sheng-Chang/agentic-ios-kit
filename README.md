@@ -57,6 +57,11 @@ Every view reads a `KitTheme` from the environment. `KitTheme.burgers` (the defa
 
     xcodebuild test -scheme BurgersKit -destination 'platform=iOS Simulator,name=iPhone 16,OS=27.2' CODE_SIGNING_ALLOWED=NO
 
+View snapshots (`ViewSnapshotTests`, [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing))
+compare against `Tests/BurgersKitTests/__Snapshots__`, recorded on the iPhone 16 on iOS 27.2; another device or
+OS fails them. A missing reference is recorded on the first run. After a deliberate look change, re-record with
+`TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all` (or `ios/scripts/sim snap --record`) and commit the images.
+
 ## License
 
 MIT. Parts are adapted from claude-ios-ui (MIT); see `THIRD_PARTY_NOTICES.md`.
