@@ -1,5 +1,5 @@
-// The composer's slash command rules, on the commands a live node served for this repo
-// (`fixtures/composer/commands.json`, which the web UI's component test loads too).
+// The composer's slash command rules, on a folder's project skills (`fixtures/composer/commands.json`,
+// written by the fake crate's tests from fixtures/skills; the web UI's component test loads it too).
 
 import Foundation
 import Testing
