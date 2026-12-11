@@ -129,6 +129,9 @@ public enum MarkdownAction: Equatable, Sendable {
                 .init(name: "source", value: image.source), .init(name: "alt", value: image.alt),
                 .init(name: "title", value: image.title)
             ]
+        case .copyCode(let text):
+            components.path = "/copy"
+            components.queryItems = [.init(name: "source", value: text)]
         case .unsupported(let kind, let source):
             components.path = "/unsupported"
             components.queryItems = [.init(name: "kind", value: kind.rawValue), .init(name: "source", value: source)]
@@ -142,6 +145,7 @@ public enum MarkdownAction: Equatable, Sendable {
         else { return nil }
         func value(_ name: String) -> String? { c.queryItems?.first(where: { $0.name == name })?.value }
         guard let source = value("source") else { return nil }
+        if c.path == "/copy" { return .copyCode(source) }
         if c.path == "/image" { return .image(.init(source: source, title: value("title"), alt: value("alt") ?? "")) }
         if c.path == "/unsupported", let raw = value("kind"), let kind = MarkdownUnsupportedKind(rawValue: raw) {
             return .unsupported(kind: kind, source: source)

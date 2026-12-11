@@ -42,3 +42,8 @@ private func snap<V: View>(_ view: V, width: CGFloat = 393, named name: String,
         Spacer()
     }, named: "chips")
 }
+
+@MainActor @Test func pathsAndLinksInMessagesHaveACopyGlyph() {
+    snap(MarkdownView("It's saved at `/Users/ben/project/homelab/tmp/project/horse_racing/rounds.png`. Run `pnpm test`, "
+                      + "then see [the docs](https://example.com/docs)."), named: "copy")
+}

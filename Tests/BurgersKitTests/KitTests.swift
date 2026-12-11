@@ -70,3 +70,21 @@ import Testing
             .code(language: "python", content: "print('streaming')\n")
         ])
 }
+
+@Test func pathsAndURLsInInlineCodeAreCopyableButOtherCodeIsNot() {
+    #expect(MarkdownCopy.isCopyablePath("/Users/ben/project/homelab/tmp/project/horse_racing/rounds.png"))
+    #expect(MarkdownCopy.isCopyablePath("~/Library/Application Support/rex"))
+    #expect(MarkdownCopy.isCopyablePath("./notes.md"))
+    #expect(MarkdownCopy.isCopyablePath("crates/node/src/lib.rs"))
+    #expect(MarkdownCopy.isCopyablePath("https://example.com/docs"))
+    #expect(!MarkdownCopy.isCopyablePath("pnpm test"))
+    #expect(!MarkdownCopy.isCopyablePath("harness"))
+    #expect(!MarkdownCopy.isCopyablePath("//"))
+    #expect(MarkdownCopy.linkTarget("#section") == nil)
+}
+
+@Test func aCopyTapCarriesItsTextThroughThePresentationURL() {
+    let path = "/Users/ben/My Folder/rounds.png?v=1&x"
+    let url = MarkdownAction.copyCode(path).presentationURL
+    #expect(url.flatMap(MarkdownAction.decodePresentationURL) == .copyCode(path))
+}

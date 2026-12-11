@@ -28,6 +28,7 @@ public struct MarkdownView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { tableViewport = $0 }
             .environment(\.openURL, OpenURLAction { url in
                 if let local = MarkdownAction.decodePresentationURL(url) {
+                    if case .copyCode(let text) = local { UIPasteboard.general.string = text }
                     onAction(local)
                     return .handled
                 }
@@ -141,21 +142,32 @@ public struct MarkdownView: View {
         return (try? AttributedString(colored, including: \.uiKit)) ?? AttributedString(content)
     }
 
-    private func attributed(_ children: [MarkdownInline], font: Font, bold: Bool = false, italic: Bool = false, strike: Bool = false) -> AttributedString {
+    /// A tiny tappable copy glyph after a path or link; tapping it copies `text`.
+    private func copyGlyph(_ text: String) -> AttributedString {
+        var glyph = AttributedString("\u{2009}\u{29C9}")
+        glyph.font = .system(size: 11)
+        glyph.foregroundColor = theme.subtle
+        glyph.link = MarkdownAction.copyCode(text).presentationURL
+        return glyph
+    }
+
+    private func attributed(_ children: [MarkdownInline], font: Font, bold: Bool = false, italic: Bool = false, strike: Bool = false,
+                            copies: Bool = true) -> AttributedString {
         var result = AttributedString()
         for child in children {
             var run: AttributedString
             switch child {
             case .strong(let nested):
-                run = attributed(nested, font: font, bold: true, italic: italic, strike: strike)
+                run = attributed(nested, font: font, bold: true, italic: italic, strike: strike, copies: copies)
             case .emphasis(let nested):
-                run = attributed(nested, font: font, bold: bold, italic: true, strike: strike)
+                run = attributed(nested, font: font, bold: bold, italic: true, strike: strike, copies: copies)
             case .strikethrough(let nested):
-                run = attributed(nested, font: font, bold: bold, italic: italic, strike: true)
+                run = attributed(nested, font: font, bold: bold, italic: italic, strike: true, copies: copies)
             case .link(let destination, let nested):
-                run = attributed(nested, font: font, bold: bold, italic: italic, strike: strike)
+                run = attributed(nested, font: font, bold: bold, italic: italic, strike: strike, copies: false)
                 run.link = URL(string: destination)
                 run.foregroundColor = theme.link
+                if copies, let target = MarkdownCopy.linkTarget(destination) { run.append(copyGlyph(target)) }
             default:
                 run = AttributedString(child.plainText)
                 var face = font
@@ -167,6 +179,9 @@ public struct MarkdownView: View {
                 if italic { face = face.italic() }
                 run.font = face
                 run.strikethroughStyle = strike ? .single : nil
+                if copies, case .code(let code) = child, MarkdownCopy.isCopyablePath(code) {
+                    run.append(copyGlyph(code.trimmingCharacters(in: .whitespacesAndNewlines)))
+                }
                 if case .image(let image) = child {
                     run.link = MarkdownAction.image(image).presentationURL
                     run.foregroundColor = theme.link
